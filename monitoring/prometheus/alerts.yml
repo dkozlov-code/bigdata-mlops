@@ -1,0 +1,28 @@
+groups:
+  - name: taxi
+    rules:
+      - alert: HighDataDrift
+        expr: max(taxi_data_drift_score) > 0.2
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Проверить полноту данных TLC и календарные эффекты"}
+      - alert: HighShuffleSpill
+        expr: max(taxi_shuffle_spill_bytes) > 1000000000
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Проверить распределение ключей, партиции и память Spark"}
+      - alert: ForecastUnavailable
+        expr: absent(taxi_schema_compliance{track="stable"}) or (sum(rate(taxi_http_requests_total{track="stable",status="503"}[1m])) / sum(rate(taxi_http_requests_total{track="stable"}[1m])) > 0.01)
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "Проверить Redis, readiness реплик и последний batch"}
+      - alert: ForecastQuality
+        expr: max(taxi_backtest_mape) >= 0.15 or min(taxi_schema_compliance) < 1
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Проверить входной срез и прогноз перед продвижением версии"}
+      - alert: ForecastPublishedLate
+        expr: max(taxi_deadline_met{track="stable"}) == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "Прогноз опубликован после 06:00 по Нью-Йорку"}

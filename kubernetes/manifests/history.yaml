@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: spark-history}
+spec:
+  selector: {matchLabels: {app: spark-history}}
+  template:
+    metadata: {labels: {app: spark-history}}
+    spec:
+      nodeSelector: {capacity: on-demand}
+      containers:
+        - name: history
+          image: taxi-spark:lab
+          imagePullPolicy: IfNotPresent
+          command: [/opt/spark/bin/spark-class, org.apache.spark.deploy.history.HistoryServer]
+          env: [{name: SPARK_HISTORY_OPTS, value: "-Dspark.history.fs.logDirectory=file:///delta/events"}, {name: SPARK_DAEMON_MEMORY, value: 384m}]
+          ports: [{containerPort: 18080}]
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: 600m, memory: 640Mi}
+          volumeMounts: [{name: delta, mountPath: /delta}]
+      volumes:
+        - name: delta
+          hostPath: {path: /lab-storage/delta, type: Directory}

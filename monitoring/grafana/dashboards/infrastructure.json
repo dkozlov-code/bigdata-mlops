@@ -1,0 +1,11 @@
+{
+  "uid": "taxi-infrastructure",
+  "title": "Taxi / Infrastructure",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "panels": [
+    {"id":1,"type":"timeseries","title":"CPU cores by pod","gridPos":{"x":0,"y":0,"w":12,"h":8},"targets":[{"refId":"A","expr":"sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"taxi\",container!=\"\",container!=\"POD\"}[1m]))","legendFormat":"{{pod}}"}]},
+    {"id":2,"type":"timeseries","title":"Memory working set (bytes)","gridPos":{"x":12,"y":0,"w":12,"h":8},"targets":[{"refId":"A","expr":"sum by (pod) (container_memory_working_set_bytes{namespace=\"taxi\",container!=\"\",container!=\"POD\"})","legendFormat":"{{pod}}"}]},
+    {"id":3,"type":"timeseries","title":"Network received (bytes/s)","gridPos":{"x":0,"y":8,"w":24,"h":8},"targets":[{"refId":"A","expr":"sum by (pod) (rate(container_network_receive_bytes_total{namespace=\"taxi\"}[1m]))","legendFormat":"{{pod}}"}]}
+  ]
+}

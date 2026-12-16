@@ -1,0 +1,87 @@
+name: Taxi data and model CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install great-expectations==1.5.11 dvc==3.60.1
+      - run: |
+          cp data/hourly.csv.gz data/versioned/
+          dvc commit data/versioned/hourly.csv.gz.dvc
+          dvc checkout
+          git diff --exit-code -- data/versioned/hourly.csv.gz.dvc
+          python scripts/validate_data.py
+  integration:
+    needs: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1
+        with:
+          install_only: true
+      - uses: azure/setup-helm@v4
+      - uses: azure/setup-kubectl@v4
+      - shell: bash
+        run: |
+          export KUBECONFIG="$PWD/runtime/kubeconfig"
+          RESULTS=runtime SERVE_UI=0 bash scripts/bootstrap.sh
+          kubectl create --dry-run=client -f kubernetes/cloud/gpu-job.yaml -o yaml > runtime/gpu-validation.yaml
+          kubectl proxy --port=18001 &
+          trap 'kill $!' EXIT
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:18001/version >/dev/null; then break; fi
+            sleep 1
+          done
+          python3 scripts/load_test.py
+          bash scripts/test_canary.sh | tee runtime/canary.log
+          python3 tests/check_requirements.py | tee runtime/acceptance.log
+      - name: Log batch measurements to MLflow
+        if: ${{ !cancelled() && hashFiles('runtime/cost.json') != '' }}
+        run: |
+          python3 -m pip install mlflow-skinny==2.22.1
+          MLFLOW_TRACKING_URI="file://$PWD/runtime/mlruns" python3 scripts/log_mlflow.py runtime/cost.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-evidence
+          path: |
+            runtime/*.json
+            runtime/*.log
+            runtime/gpu-validation.yaml
+            runtime/mlruns/
+  deploy:
+    needs: integration
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.TAXI_DEPLOY_ENABLED == 'true'
+    concurrency: taxi-production
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+      - env:
+          KUBE_CONFIG: ${{ secrets.TAXI_KUBE_CONFIG }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          export KUBECONFIG="$RUNNER_TEMP/taxi-kubeconfig"
+          umask 077
+          printf '%s' "$KUBE_CONFIG" > "$KUBECONFIG"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/model:$GITHUB_SHA"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build --target model -t "$image" .
+          docker push "$image"
+          bash scripts/deploy_canary.sh "$image"

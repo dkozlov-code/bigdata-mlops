@@ -1,0 +1,15 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    labels: {capacity: on-demand}
+    extraMounts:
+      - {hostPath: STORAGE_PATH, containerPath: /lab-storage}
+  - role: worker
+    labels: {capacity: on-demand}
+    extraMounts:
+      - {hostPath: STORAGE_PATH, containerPath: /lab-storage}
+  - role: worker
+    labels: {capacity: spot}
+    extraMounts:
+      - {hostPath: STORAGE_PATH, containerPath: /lab-storage}

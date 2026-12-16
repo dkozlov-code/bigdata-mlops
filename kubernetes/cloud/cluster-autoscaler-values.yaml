@@ -1,0 +1,12 @@
+cloudProvider: aws
+awsRegion: us-east-1
+autoDiscovery:
+  clusterName: taxi-production
+extraArgs:
+  balance-similar-node-groups: "true"
+  expander: least-waste
+  scale-down-unneeded-time: 30m
+  scale-down-delay-after-add: 15m
+  scale-down-delay-after-delete: 5m
+  scale-down-utilization-threshold: "0.5"
+  scale-up-from-zero: "true"

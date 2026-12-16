@@ -1,0 +1,5 @@
+outs:
+- md5: 1650a53610ad21e9d1ecc57e1be17e8b
+  size: 10057
+  hash: md5
+  path: hourly.csv.gz

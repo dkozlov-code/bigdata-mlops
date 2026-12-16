@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: audit-consumer}
+spec:
+  replicas: 0
+  selector: {matchLabels: {app: audit-consumer}}
+  template:
+    metadata: {labels: {app: audit-consumer}}
+    spec:
+      tolerations: [{key: spot, operator: Equal, value: "true", effect: NoSchedule}]
+      containers:
+        - name: consumer
+          image: taxi-generator:lab
+          imagePullPolicy: IfNotPresent
+          command: [python, -u, -c]
+          args:
+            - |
+              from kafka import KafkaConsumer
+              consumer = KafkaConsumer("taxi-validated", bootstrap_servers="kafka:9092",
+                                       group_id="taxi-audit", auto_offset_reset="earliest",
+                                       enable_auto_commit=False)
+              while True:
+                  batches = consumer.poll(timeout_ms=1000, max_records=200)
+                  if batches:
+                      print("audited", sum(len(records) for records in batches.values()), flush=True)
+                      consumer.commit()
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 96Mi}
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: {name: audit-consumer}
+spec:
+  scaleTargetRef: {name: audit-consumer}
+  pollingInterval: 5
+  cooldownPeriod: 30
+  minReplicaCount: 0
+  maxReplicaCount: 3
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: kafka:9092
+        consumerGroup: taxi-audit
+        topic: taxi-validated
+        offsetResetPolicy: earliest
+        lagThreshold: "100"
+        activationLagThreshold: "10"

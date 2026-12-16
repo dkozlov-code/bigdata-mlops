@@ -1,0 +1,7 @@
+spark:
+  jobNamespaces: [taxi]
+webhook:
+  enable: true
+prometheus:
+  metrics:
+    enable: true

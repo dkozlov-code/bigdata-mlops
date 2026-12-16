@@ -1,0 +1,33 @@
+services:
+  kubernetes:
+    build:
+      context: .
+      target: lab
+    network_mode: host
+    environment:
+      LAB_SOURCE: /source
+      RUN_DEMO: ${RUN_DEMO:-1}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/source:ro
+      - ./runtime:/results
+      - kubeconfig:/state
+    mem_limit: 768m
+  model-image:
+    profiles: [images]
+    image: taxi-model:lab
+    build: {context: ., target: model}
+  spark-image:
+    profiles: [images]
+    image: taxi-spark:lab
+    build: {context: ., target: spark}
+  flink-image:
+    profiles: [images]
+    image: taxi-flink:lab
+    build: {context: ., target: flink}
+  load-generator:
+    profiles: [images]
+    image: taxi-generator:lab
+    build: {context: ., dockerfile: load_generator/Dockerfile}
+volumes:
+  kubeconfig:

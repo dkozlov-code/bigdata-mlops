@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: model}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: model, track: stable}}
+  template:
+    metadata:
+      labels: {app: model, track: stable}
+      annotations: {prometheus.io/scrape: "true", prometheus.io/port: "8080"}
+    spec:
+      nodeSelector: {capacity: on-demand}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector: {matchLabels: {app: model}}
+                topologyKey: kubernetes.io/hostname
+      containers:
+        - name: model
+          image: taxi-model:lab
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8080}]
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          livenessProbe: {httpGet: {path: /live, port: 8080}}
+          readinessProbe: {httpGet: {path: /ready, port: 8080}, periodSeconds: 2}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: model}
+spec:
+  selector: {app: model, track: stable}
+  ports: [{port: 8080}]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: model}
+spec:
+  minAvailable: 1
+  selector: {matchLabels: {app: model, track: stable}}

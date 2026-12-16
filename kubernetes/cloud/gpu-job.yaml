@@ -1,0 +1,35 @@
+apiVersion: batch/v1
+kind: Job
+metadata: {name: taxi-gpu-batch}
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: OnFailure
+      nodeSelector: {accelerator: nvidia-gpu}
+      tolerations: [{key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}]
+      containers:
+        - name: spark
+          image: taxi-spark-gpu:lab
+          command: [/opt/spark/bin/spark-submit]
+          args:
+            - --master
+            - local[4]
+            - --conf
+            - spark.plugins=com.nvidia.spark.SQLPlugin
+            - --conf
+            - spark.task.resource.gpu.amount=0.25
+            - --conf
+            - spark.driver.resource.gpu.amount=1
+            - --conf
+            - spark.driver.resource.gpu.discoveryScript=/opt/spark/work-dir/discover-gpu.sh
+            - --conf
+            - spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension
+            - --conf
+            - spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog
+            - /opt/spark/work-dir/forecast.py
+            - --delta
+            - /tmp/delta
+          resources:
+            requests: {cpu: "4", memory: 16Gi, nvidia.com/gpu: 1}
+            limits: {cpu: "4", memory: 16Gi, nvidia.com/gpu: 1}

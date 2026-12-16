@@ -1,0 +1,11 @@
+{
+  "uid": "taxi-data",
+  "title": "Taxi / Data quality",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "panels": [
+    {"id":1,"type":"timeseries","title":"Relative mean shift","gridPos":{"x":0,"y":0,"w":12,"h":8},"targets":[{"refId":"A","expr":"max(taxi_data_drift_score)"}]},
+    {"id":2,"type":"timeseries","title":"Schema compliance","gridPos":{"x":12,"y":0,"w":12,"h":8},"targets":[{"refId":"A","expr":"min(taxi_schema_compliance)"}]},
+    {"id":3,"type":"timeseries","title":"Historical MAPE","gridPos":{"x":0,"y":8,"w":24,"h":8},"targets":[{"refId":"A","expr":"max(taxi_backtest_mape)"}]}
+  ]
+}

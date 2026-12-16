@@ -1,0 +1,12 @@
+{
+  "uid": "taxi-application",
+  "title": "Taxi / Application",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "panels": [
+    {"id":1,"type":"timeseries","title":"Spark shuffle spill (bytes)","gridPos":{"x":0,"y":0,"w":12,"h":8},"targets":[{"refId":"A","expr":"max(taxi_shuffle_spill_bytes)"}]},
+    {"id":2,"type":"timeseries","title":"Flink checkpoint duration (ms)","gridPos":{"x":12,"y":0,"w":12,"h":8},"targets":[{"refId":"A","expr":"flink_jobmanager_job_lastCheckpointDuration"}]},
+    {"id":3,"type":"timeseries","title":"Forecast p95 (ms)","gridPos":{"x":0,"y":8,"w":12,"h":8},"targets":[{"refId":"A","expr":"1000 * histogram_quantile(0.95, sum by(le,track) (rate(taxi_forecast_seconds_bucket[1m])))"}]},
+    {"id":4,"type":"timeseries","title":"Modeled batch cost (USD)","gridPos":{"x":12,"y":8,"w":12,"h":8},"targets":[{"refId":"A","expr":"max(taxi_cost_per_job_usd)"}]}
+  ]
+}

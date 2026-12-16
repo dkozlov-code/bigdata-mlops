@@ -1,0 +1,5 @@
+redis==5.2.1
+prometheus-client==0.22.1
+kafka-python==2.2.15
+pytz==2025.2
+async-timeout==5.0.1

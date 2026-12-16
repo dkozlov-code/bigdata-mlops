@@ -1,0 +1,40 @@
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata: {name: taxi-stream}
+spec:
+  image: taxi-flink:lab
+  imagePullPolicy: IfNotPresent
+  flinkVersion: v1_20
+  serviceAccount: flink
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: "2"
+    high-availability.type: kubernetes
+    high-availability.storageDir: file:///state/ha
+    execution.checkpointing.dir: file:///state/checkpoints
+    execution.checkpointing.savepoint-dir: file:///state/savepoints
+    metrics.reporter.prom.factory.class: org.apache.flink.metrics.prometheus.PrometheusReporterFactory
+    metrics.reporter.prom.port: "9249"
+  podTemplate:
+    metadata:
+      annotations: {prometheus.io/scrape: "true", prometheus.io/port: "9249"}
+    spec:
+      nodeSelector: {capacity: on-demand}
+      containers:
+        - name: flink-main-container
+          volumeMounts: [{name: state, mountPath: /state}]
+      volumes:
+        - name: state
+          hostPath: {path: /lab-storage/flink, type: Directory}
+  jobManager:
+    resource: {memory: "1024m", cpu: 0.5}
+  taskManager:
+    resource: {memory: "1024m", cpu: 0.5}
+    podTemplate:
+      spec:
+        nodeSelector: {capacity: spot}
+        tolerations: [{key: spot, operator: Equal, value: "true", effect: NoSchedule}]
+  job:
+    jarURI: local:///opt/flink/usrlib/taxi-stream-1.0.jar
+    entryClass: TaxiStream
+    parallelism: 2
+    upgradeMode: last-state

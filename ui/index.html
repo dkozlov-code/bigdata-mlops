@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taxi · Kubernetes</title>
+<style>
+  body { margin: 3rem auto; padding: 0 1rem; max-width: 64rem; font: 16px system-ui; color: #1e293b; background: #f8fafc; }
+  nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+  table { width: 100%; border-collapse: collapse; background: white; }
+  th, td { padding: .65rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
+  a { color: #075985; }
+</style>
+<h1>NYC Yellow Taxi · Kubernetes</h1>
+<nav>
+  <a href="http://localhost:18080">Spark History</a>
+  <a href="http://localhost:18081">Flink</a>
+  <a href="http://localhost:13000">Grafana</a>
+  <a href="http://localhost:19090/alerts">Prometheus</a>
+</nav>
+<h2>Pods · namespace taxi</h2>
+<p id="status" aria-live="polite">Загрузка…</p>
+<table>
+  <thead><tr><th>Pod</th><th>Узел</th><th>Состояние</th><th>Готовность</th></tr></thead>
+  <tbody id="pods"></tbody>
+</table>
+<script>
+  const status = document.querySelector("#status");
+  const pods = document.querySelector("#pods");
+  async function refresh() {
+    try {
+      const response = await fetch("/api/v1/namespaces/taxi/pods");
+      if (!response.ok) throw new Error(`Kubernetes API: ${response.status}`);
+      const {items} = await response.json();
+      pods.replaceChildren();
+      for (const pod of items) {
+        const row = pods.insertRow();
+        const containers = pod.status.containerStatuses ?? [];
+        const ready = containers.filter(container => container.ready).length;
+        for (const value of [pod.metadata.name, pod.spec.nodeName ?? "—", pod.status.phase,
+                             `${ready}/${pod.spec.containers.length}`]) {
+          row.insertCell().textContent = value;
+        }
+      }
+      status.textContent = `${items.length} pods · ${new Date().toLocaleTimeString()}`;
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  }
+  refresh();
+  setInterval(refresh, 5000);
+</script>
+</html>
