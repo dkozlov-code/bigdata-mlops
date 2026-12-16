@@ -41,6 +41,7 @@ def phase(name, rate, duration, url):
         }}}
     }
     kubectl("apply", "-f", "-", input=json.dumps(generator))
+    kubectl("wait", "pod", "-l", f"job-name={job}", "--for=create", "--timeout=90s")
     kubectl("wait", "pod", "-l", f"job-name={job}", "--for=condition=Ready", "--timeout=90s")
     started = time.monotonic()
     stop = None

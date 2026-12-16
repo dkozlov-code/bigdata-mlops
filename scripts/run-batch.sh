@@ -5,7 +5,8 @@ mkdir -p "$results"
 k() { kubectl -n taxi "$@"; }
 
 for name in taxi-baseline taxi-demand; do
-  k delete sparkapplication "$name" --ignore-not-found
+  k delete sparkapplication "$name" --cascade=foreground --ignore-not-found
+  k delete pod "$name-driver" --ignore-not-found
   k create --dry-run=client -o json -f kubernetes/manifests/spark-app.yaml |
     python3 -c '
 import json, sys

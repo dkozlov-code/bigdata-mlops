@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install great-expectations==1.5.11 dvc==3.60.1
+      - run: pip install great-expectations==1.5.11 dvc==3.60.1 pathspec==0.12.1
       - run: |
           cp data/hourly.csv.gz data/versioned/
           dvc commit data/versioned/hourly.csv.gz.dvc

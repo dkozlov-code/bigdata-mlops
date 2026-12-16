@@ -1,0 +1,31 @@
+{
+  "cost_basis": "modeled slot-hours",
+  "on_demand_usd_hour": 0.096,
+  "spot_usd_hour": 0.03,
+  "required_savings": 40,
+  "savings": 71.50271673019219,
+  "runs": {
+    "taxi-baseline": {
+      "schema_compliance": 1.0,
+      "data_drift_score": 0.002086496235008571,
+      "processing_seconds": 34.69875407218933,
+      "delta_version": 1,
+      "backtest_mape": 0.03953005437485189,
+      "usd": 0.0032882666666666665,
+      "driver_seconds": 34.663,
+      "executor_seconds": 88.64699999999999,
+      "spill_bytes": 0
+    },
+    "taxi-demand": {
+      "schema_compliance": 1.0,
+      "data_drift_score": 0.002086496235008571,
+      "processing_seconds": 25.90346646308899,
+      "delta_version": 1,
+      "backtest_mape": 0.03953005437485189,
+      "usd": 0.0009370666666666667,
+      "driver_seconds": 25.88,
+      "executor_seconds": 29.631999999999998,
+      "spill_bytes": 0
+    }
+  }
+}

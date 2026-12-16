@@ -1,0 +1,5 @@
+Invalid candidate rejected; stable image retained
+model: successful=190 p95_ms=3.02
+model-canary: successful=10 p95_ms=2.37
+model: successful=200 p95_ms=1.73
+Promoted taxi-model:canary-good

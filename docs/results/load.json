@@ -1,0 +1,26 @@
+[
+  {
+    "phase": "normal",
+    "target_rps": 25,
+    "requests": 375,
+    "successful": 375,
+    "availability": 1.0,
+    "p95_ms": 8.84041702374816
+  },
+  {
+    "phase": "peak",
+    "target_rps": 50,
+    "requests": 750,
+    "successful": 750,
+    "availability": 1.0,
+    "p95_ms": 7.794957957230508
+  },
+  {
+    "phase": "node-failure",
+    "target_rps": 25,
+    "requests": 375,
+    "successful": 375,
+    "availability": 1.0,
+    "p95_ms": 11.415541055612266
+  }
+]
