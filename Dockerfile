@@ -38,9 +38,9 @@ COPY --from=flink-build /build/target/taxi-stream-1.0.jar /opt/flink/usrlib/
 FROM docker:28-cli AS lab
 ARG TARGETARCH
 RUN apk add --no-cache bash curl python3 \
-    && curl --retry 3 --max-time 120 -fsSL "https://kind.sigs.k8s.io/dl/v0.27.0/kind-linux-${TARGETARCH}" -o /usr/local/bin/kind \
-    && curl --retry 3 --max-time 120 -fsSL "https://dl.k8s.io/release/v1.32.2/bin/linux/${TARGETARCH}/kubectl" -o /usr/local/bin/kubectl \
-    && curl --retry 3 --max-time 120 -fsSL "https://get.helm.sh/helm-v3.17.3-linux-${TARGETARCH}.tar.gz" -o /tmp/helm.tgz \
+    && curl --retry 3 --connect-timeout 30 -fsSL "https://kind.sigs.k8s.io/dl/v0.27.0/kind-linux-${TARGETARCH}" -o /usr/local/bin/kind \
+    && curl --retry 3 --connect-timeout 30 -fsSL "https://dl.k8s.io/release/v1.32.2/bin/linux/${TARGETARCH}/kubectl" -o /usr/local/bin/kubectl \
+    && curl --retry 3 --connect-timeout 30 -fsSL "https://get.helm.sh/helm-v3.17.3-linux-${TARGETARCH}.tar.gz" -o /tmp/helm.tgz \
     && tar -xzf /tmp/helm.tgz -C /tmp \
     && mv "/tmp/linux-${TARGETARCH}/helm" /usr/local/bin/helm \
     && rm -rf /tmp/helm.tgz "/tmp/linux-${TARGETARCH}" \

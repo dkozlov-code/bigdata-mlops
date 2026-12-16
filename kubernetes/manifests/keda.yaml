@@ -40,7 +40,7 @@ spec:
   triggers:
     - type: kafka
       metadata:
-        bootstrapServers: kafka:9092
+        bootstrapServers: kafka.taxi.svc.cluster.local:9092
         consumerGroup: taxi-audit
         topic: taxi-validated
         offsetResetPolicy: earliest

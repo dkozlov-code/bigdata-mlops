@@ -54,6 +54,7 @@ for topic in taxi-hours taxi-validated; do
 done
 k apply -f kubernetes/manifests/flink-app.yaml -f kubernetes/manifests/model.yaml \
   -f kubernetes/manifests/history.yaml -f kubernetes/manifests/keda.yaml
+k wait scaledobject/audit-consumer --for=condition=Ready --timeout=180s
 bash scripts/monitoring.sh
 
 if [[ ${RUN_DEMO:-1} == 1 ]]; then
