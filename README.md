@@ -75,6 +75,8 @@ GPU Job задаёт `nvidia.com/gpu: 1`, GPU node selector, toleration, `spark.
 
 [GitHub Actions](.github/workflows/ci.yml): Great Expectations проверяет входной ряд, DVC фиксирует идентичность среза, интеграция запускает kind и тесты, `workflow_dispatch` может публиковать immutable-образ в GHCR. Для деплоя требуется переменная `TAXI_DEPLOY_ENABLED=true`, environment `production` и секрет `TAXI_KUBE_CONFIG`. DVC-указатель в [`data/versioned/`](data/versioned/) проверяется на копии встроенного fixture; внешний DVC remote для стенда не требуется.
 
+На macOS отдельно проверен запуск скрипта развёртывания из контейнера Compose с уже собранными образами и существующим kind-кластером: повторное применение манифестов прошло успешно, KEDA сообщила `Ready`. Замеры Spark и нагрузки ниже получены отдельным прогоном на этом стенде.
+
 ```mermaid
 flowchart LR
     Validate["GX + DVC"] --> Test["Integration + SLO gates"]
